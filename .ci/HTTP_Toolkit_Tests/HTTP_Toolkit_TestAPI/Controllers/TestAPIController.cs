@@ -23,6 +23,7 @@
 using BH.oM.Base;
 using BH.oM.Geometry;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel;
 using System.Text.Json;
 
 namespace HTTP_Toolkit_TestAPI.Controllers
@@ -43,12 +44,14 @@ namespace HTTP_Toolkit_TestAPI.Controllers
         /***************************************************/
 
         [HttpGet("health")]
+        [Description("Health status check for the test API.")]
         public ActionResult GetHealth() => Ok();
 
         /***************************************************/
 
         [HttpGet("default")]
         [Produces("application/bhom")]
+        [Description("GET test end point that produces application/bhom encoded json")]
         public ActionResult<Point> Get()
         {
             _logger.LogInformation("GET called");
@@ -59,6 +62,7 @@ namespace HTTP_Toolkit_TestAPI.Controllers
 
         [HttpGet("parameters")]
         [Produces("application/bhom")]
+        [Description($"GET test with parameters that produces application/bhom encoded json. Produces a BH.oM.Base.CustomObject with the parameters set to the input parameters.")]
         public ActionResult<CustomObject> GetWithParameters(string parameter1, int parameter2)
         {
             _logger.LogInformation("GET with parameter {parameter1}, {parameter2} called.", parameter1, parameter2);
@@ -68,6 +72,7 @@ namespace HTTP_Toolkit_TestAPI.Controllers
         /***************************************************/
 
         [HttpGet("producesJson")]
+        [Description("GET test that produces a json string.")]
         public ActionResult<string> GetJson()
         {
             Point point = new Point() { X=1 };
@@ -82,6 +87,7 @@ namespace HTTP_Toolkit_TestAPI.Controllers
         [HttpPost("default")]
         [Consumes("application/bhom")]
         [Produces("application/bhom")]
+        [Description("POST test that accepts a BH.oM.Geometry.Point (application/bhom) and returns the same Point (application/bhom). An extra log occurs when the points' X property is 4.")]
         public ActionResult<Point> Post(Point point)
         {
             _logger.LogInformation("POST called");
@@ -96,6 +102,7 @@ namespace HTTP_Toolkit_TestAPI.Controllers
         [HttpPost("parameters")]
         [Consumes("application/bhom")]
         [Produces("application/bhom")]
+        [Description("POST test that accepts a BH.oM.Base.CustomObject (application/bhom) from body, and two parameters from the query, adds those parameters to the custom data, then returns the same CustomObject (application/bhom).")]
         public ActionResult<CustomObject> PostWithParameters([FromBody]CustomObject customObject, [FromQuery]string parameter1, [FromQuery]int parameter2)
         {
             _logger.LogInformation("POST with parameters {parameter1}, {parameter2} called.", parameter1, parameter2);
@@ -110,6 +117,7 @@ namespace HTTP_Toolkit_TestAPI.Controllers
 
         [HttpPost("producesAndAcceptsJson")]
         [Consumes("application/json")]
+        [Description("POST test that accepts a BH.oM.Geometry.Point as json (application/json), deserialises it, changes the Y property to 4, then returns it as a BHoM json string. Returns a 400 error with a message if there was a problem with the json.")]
         public ActionResult<string> PostJson([FromBody]JsonElement value)
         {
             object obj = JsonSerializer.Deserialize<Point>(value);
